@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#071022">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CricMath">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>CricMath</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23071022'/%3E%3Crect x='17' y='14' width='5' height='36' rx='2' fill='%23f8fafc'/%3E%3Crect x='29' y='14' width='5' height='36' rx='2' fill='%23f8fafc'/%3E%3Crect x='41' y='14' width='5' height='36' rx='2' fill='%23f8fafc'/%3E%3Crect x='15' y='11' width='13' height='3' rx='1.5' fill='%23fbbf24'/%3E%3Crect x='35' y='11' width='13' height='3' rx='1.5' fill='%23fbbf24'/%3E%3Ccircle cx='49' cy='47' r='6' fill='%23ef4444'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <section id="screen-auth" class="screen active" aria-label="Username Entry">
+      <div class="auth-card">
+        <div class="brand-badge">FLOODLIT MULTIPLAYER</div>
+        <h1 class="brand-title">CRIC<span>MATH</span></h1>
+        <p class="brand-sub">Quick 6-digit rooms. Simultaneous picks. Pure floodlit drama.</p>
+        <div id="mode-badge" class="mode-badge">ONLINE + LOCAL SYNC</div>
+
+        <form id="username-form" class="form-stack" autocomplete="off">
+          <label for="username-input" class="field-label">Your Player Name (max 15 chars)</label>
+          <input
+            id="username-input"
+            type="text"
+            maxlength="15"
+            placeholder="e.g. Aryan"
+            required
+            enterkeyhint="done"
+          >
+          <button id="username-submit" type="submit" class="btn btn-primary">Enter Stadium</button>
+        </form>
+        <p id="auth-error" class="inline-error" role="status"></p>
+      </div>
+    </section>
+
+    <section id="screen-lobby" class="screen" aria-label="Lobby">
+      <header class="top-bar">
+        <div>
+          <div class="top-eyebrow">Logged in as</div>
+          <div id="lobby-player-name" class="top-title">Player</div>
+        </div>
+        <div class="top-actions">
+          <button id="btn-switch-player" class="btn-ghost" type="button">Change Name</button>
+          <button id="btn-mute-lobby" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+        </div>
+      </header>
+
+      <div class="lobby-grid">
+        <div class="panel">
+          <h2 class="panel-title">Create Match</h2>
+          <div class="field-label">Overs per Innings</div>
+          <div class="over-selector" role="group" aria-label="Overs per innings">
+            <button type="button" class="chip active" data-overs="2">2 Overs</button>
+            <button type="button" class="chip" data-overs="3">3 Overs</button>
+            <button type="button" class="chip" data-overs="5">5 Overs</button>
+          </div>
+          <div class="field-label">Outs / Wickets per Innings</div>
+          <div class="outs-selector" role="group" aria-label="Outs per innings">
+            <button type="button" class="outs-chip active" data-outs="2">2 Outs</button>
+            <button type="button" class="outs-chip" data-outs="3">3 Outs</button>
+            <button type="button" class="outs-chip" data-outs="5">5 Outs</button>
+          </div>
+          <button id="btn-create-room" type="button" class="btn btn-primary">Create Room Code</button>
+          <button id="btn-play-ai" type="button" class="btn btn-secondary">Play vs NightBot AI</button>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Join With Code</h2>
+          <form id="join-form" class="join-row" autocomplete="off">
+            <input
+              id="join-code-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="123456"
+              aria-label="6-digit room code"
+            >
+            <button type="submit" class="btn btn-accent">Join</button>
+          </form>
+          <p id="lobby-error" class="inline-error" role="status"></p>
+        </div>
+
+        <div class="panel leaderboard-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Players Leaderboard</h2>
+            <span class="pill-small">W / L</span>
+          </div>
+          <ul id="leaderboard-list" class="leaderboard-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-waiting" class="screen" aria-label="Waiting Room">
+      <header class="top-bar">
+        <button id="btn-leave-waiting" class="btn-ghost" type="button">← Back</button>
+        <div class="top-title">Waiting Room</div>
+        <button id="btn-mute-waiting" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+      </header>
+
+      <div class="waiting-card">
+        <div class="waiting-label">Share This 6-Digit Room Code</div>
+        <div id="waiting-code" class="room-code-display">------</div>
+        <div id="waiting-order-hint" class="order-hint">Even first digit: Creator bats first</div>
+
+        <div class="waiting-actions">
+          <button id="btn-copy-code" type="button" class="btn btn-secondary">Copy Code</button>
+          <button id="btn-share-link" type="button" class="btn btn-primary">Share Invite Link</button>
+        </div>
+        <p id="waiting-status" class="waiting-status">Waiting for opponent to join…</p>
+      </div>
+    </section>
+
+    <section id="screen-match" class="screen match-screen" aria-label="Active Match">
+      <header id="scoreboard" class="scoreboard">
+        <div class="sb-top">
+          <div class="sb-team">
+            <span id="sb-role-badge" class="role-badge">BATTING</span>
+            <span id="sb-batting-name" class="sb-name">Player</span>
+          </div>
+          <div class="sb-score-wrap">
+            <span id="sb-score" class="sb-score">0/0</span>
+            <span id="sb-overs" class="sb-overs">(0.0/2)</span>
+          </div>
+          <div class="sb-controls">
+            <button id="btn-mute-match" class="icon-btn small" type="button" aria-label="Toggle Sound">🔊</button>
+            <button id="btn-forfeit" class="btn-forfeit" type="button" aria-label="Leave match">Exit</button>
+          </div>
+        </div>
+        <div class="sb-bottom">
+          <span id="sb-target" class="sb-meta">1st Innings</span>
+          <span id="sb-this-over" class="sb-meta">OVER: —</span>
+        </div>
+        <div class="timer-track" aria-hidden="true">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+      </header>
+
+      <div class="stadium-wrap">
+        <canvas id="stadium-canvas" width="390" height="420"></canvas>
+        <div id="result-pill" class="result-pill hidden"></div>
+        <div id="countdown-overlay" class="overlay-card hidden">
+          <div id="overlay-title" class="overlay-title">Ready</div>
+          <div id="overlay-sub" class="overlay-sub"></div>
+          <div id="overlay-actions" class="overlay-actions"></div>
+        </div>
+      </div>
+
+      <footer class="controls-dock">
+        <div id="pick-status" class="pick-status">Pick your number before the timer ends</div>
+        <div id="number-pad" class="number-pad"></div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
